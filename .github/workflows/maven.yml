@@ -29,7 +29,7 @@ jobs:
         restore-keys: ${{ runner.os }}-m2-
     - name: Set Maven Additional Goals
       run: |
-        echo "SONARGOAL=sonar:sonar" >> $GITHUB_ENV
+        echo "SONARGOAL=org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar" >> $GITHUB_ENV
       if: ${{ env.SONAR_TOKEN }}
     - name: Build with Maven, Coveralls and SonarCloud
       run: >
