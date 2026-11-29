@@ -17,6 +17,7 @@
     <junit.version>4.13.2</junit.version>
     <assertj.version>3.25.3</assertj.version>
     <testcontainers.version>1.21.4</testcontainers.version>
+    <sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/../gym-report/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
   </properties>
 
   <dependencyManagement>
@@ -93,6 +94,11 @@
           <configuration>
             <repoToken>${env.COVERALLS_REPO_TOKEN}</repoToken>
           </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.sonarsource.scanner.maven</groupId>
+          <artifactId>sonar-maven-plugin</artifactId>
+          <version>5.0.0.4389</version>
         </plugin>
       </plugins>
     </pluginManagement>
