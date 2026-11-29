@@ -22,4 +22,6 @@ jobs:
         key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml', '**/*.yml') }}
         restore-keys: ${{ runner.os }}-m2-
     - name: Build with Maven
-      run: ./mvnw -f gym-aggregator/pom.xml clean verify -Pjacoco
+      run: ./mvnw -f gym-aggregator/pom.xml clean verify -Pcoveralls
+      env:
+        COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_TOKEN }}
