@@ -16,6 +16,7 @@
     <maven.compiler.release>17</maven.compiler.release>
     <junit.version>4.13.2</junit.version>
     <assertj.version>3.25.3</assertj.version>
+    <mockito.version>5.11.0</mockito.version>
     <testcontainers.version>1.21.4</testcontainers.version>
     <sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/../gym-report/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
   </properties>
@@ -43,6 +44,12 @@
       <groupId>org.assertj</groupId>
       <artifactId>assertj-core</artifactId>
       <version>${assertj.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-core</artifactId>
+      <version>${mockito.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>

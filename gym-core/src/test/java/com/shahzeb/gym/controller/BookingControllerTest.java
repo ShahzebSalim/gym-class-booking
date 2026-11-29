@@ -1,0 +1,51 @@
+package com.shahzeb.gym.controller;
+
+import static java.util.Arrays.asList;
+import static org.mockito.AdditionalAnswers.answer;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+
+import org.junit.Before;
+import org.junit.Test;
+
+import com.shahzeb.gym.model.FitnessClass;
+import com.shahzeb.gym.repository.FitnessClassRepository;
+import com.shahzeb.gym.repository.MemberRepository;
+import com.shahzeb.gym.transaction.TransactionCode;
+import com.shahzeb.gym.transaction.TransactionManager;
+import com.shahzeb.gym.view.GymView;
+
+public class BookingControllerTest {
+
+	private TransactionManager transactionManager;
+	private MemberRepository memberRepository;
+	private FitnessClassRepository fitnessClassRepository;
+	private GymView gymView;
+
+	private BookingController bookingController;
+
+	@Before
+	public void setup() {
+		memberRepository = mock(MemberRepository.class);
+		fitnessClassRepository = mock(FitnessClassRepository.class);
+		gymView = mock(GymView.class);
+		transactionManager = mock(TransactionManager.class);
+		when(transactionManager.doInTransaction(any()))
+			.thenAnswer(answer((TransactionCode<?> code) -> code.apply(memberRepository, fitnessClassRepository)));
+		bookingController = new BookingController(gymView, transactionManager);
+	}
+
+	@Test
+	public void testAllFitnessClasses() {
+		List<FitnessClass> fitnessClasses = asList(new FitnessClass("Spinning", 10));
+		when(fitnessClassRepository.findAll()).thenReturn(fitnessClasses);
+
+		bookingController.allFitnessClasses();
+
+		verify(gymView).showAllFitnessClasses(fitnessClasses);
+	}
+}
