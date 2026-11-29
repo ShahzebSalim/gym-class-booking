@@ -64,6 +64,10 @@
             <groupId>com.github.hazendaz.maven</groupId>
             <artifactId>coveralls-maven-plugin</artifactId>
             <configuration>
+              <sourceDirectories>
+                <sourceDirectory>${project.basedir}/../gym-core/src/main/java</sourceDirectory>
+                <sourceDirectory>${project.basedir}/../gym-jpa/src/main/java</sourceDirectory>
+              </sourceDirectories>
               <jacocoReports>
                 <jacocoReport>${project.reporting.outputDirectory}/jacoco-aggregate/jacoco.xml</jacocoReport>
               </jacocoReports>
