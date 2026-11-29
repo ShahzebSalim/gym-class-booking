@@ -21,4 +21,16 @@ public class BookingController {
 				.doInTransaction((memberRepository, fitnessClassRepository) -> fitnessClassRepository.findAll());
 		gymView.showAllFitnessClasses(fitnessClasses);
 	}
+
+	public void newFitnessClass(FitnessClass fitnessClass) {
+		if (fitnessClass.getCapacity() <= 0) {
+			gymView.showError("Capacity must be positive", fitnessClass);
+			return;
+		}
+		transactionManager.doInTransaction((memberRepository, fitnessClassRepository) -> {
+			fitnessClassRepository.save(fitnessClass);
+			return null;
+		});
+		gymView.fitnessClassAdded(fitnessClass);
+	}
 }

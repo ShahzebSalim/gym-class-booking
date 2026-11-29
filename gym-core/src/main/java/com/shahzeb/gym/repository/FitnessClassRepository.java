@@ -7,4 +7,6 @@ import com.shahzeb.gym.model.FitnessClass;
 public interface FitnessClassRepository {
 
 	List<FitnessClass> findAll();
+
+	void save(FitnessClass fitnessClass);
 }
