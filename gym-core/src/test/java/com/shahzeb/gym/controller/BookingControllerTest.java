@@ -3,14 +3,18 @@ package com.shahzeb.gym.controller;
 import static java.util.Arrays.asList;
 import static org.mockito.AdditionalAnswers.answer;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.InOrder;
 
 import com.shahzeb.gym.model.FitnessClass;
 import com.shahzeb.gym.repository.FitnessClassRepository;
@@ -25,7 +29,6 @@ public class BookingControllerTest {
 	private MemberRepository memberRepository;
 	private FitnessClassRepository fitnessClassRepository;
 	private GymView gymView;
-
 	private BookingController bookingController;
 
 	@Before
@@ -35,7 +38,7 @@ public class BookingControllerTest {
 		gymView = mock(GymView.class);
 		transactionManager = mock(TransactionManager.class);
 		when(transactionManager.doInTransaction(any()))
-			.thenAnswer(answer((TransactionCode<?> code) -> code.apply(memberRepository, fitnessClassRepository)));
+				.thenAnswer(answer((TransactionCode<?> code) -> code.apply(memberRepository, fitnessClassRepository)));
 		bookingController = new BookingController(gymView, transactionManager);
 	}
 
@@ -43,9 +46,25 @@ public class BookingControllerTest {
 	public void testAllFitnessClasses() {
 		List<FitnessClass> fitnessClasses = asList(new FitnessClass("Spinning", 10));
 		when(fitnessClassRepository.findAll()).thenReturn(fitnessClasses);
-
 		bookingController.allFitnessClasses();
-
 		verify(gymView).showAllFitnessClasses(fitnessClasses);
+	}
+
+	@Test
+	public void testNewFitnessClassWhenCapacityIsPositive() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 1);
+		bookingController.newFitnessClass(fitnessClass);
+		InOrder inOrder = inOrder(fitnessClassRepository, gymView);
+		inOrder.verify(fitnessClassRepository).save(fitnessClass);
+		inOrder.verify(gymView).fitnessClassAdded(fitnessClass);
+	}
+
+	@Test
+	public void testNewFitnessClassWhenCapacityIsNotPositive() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 0);
+		bookingController.newFitnessClass(fitnessClass);
+		verify(gymView).showError("Capacity must be positive", fitnessClass);
+		verifyNoMoreInteractions(gymView);
+		verifyNoInteractions(fitnessClassRepository);
 	}
 }
