@@ -17,4 +17,19 @@
     <module>../gym-core</module>
     <module>../gym-jpa</module>
   </modules>
+
+  <profiles>
+    <profile>
+      <id>jacoco</id>
+      <modules>
+        <module>../gym-report</module>
+      </modules>
+    </profile>
+    <profile>
+      <id>coveralls</id>
+      <modules>
+        <module>../gym-report</module>
+      </modules>
+    </profile>
+  </profiles>
 </project>
