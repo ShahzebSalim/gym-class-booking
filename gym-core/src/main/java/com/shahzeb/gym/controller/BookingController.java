@@ -33,4 +33,19 @@ public class BookingController {
 		});
 		gymView.fitnessClassAdded(fitnessClass);
 	}
+
+	public void deleteFitnessClass(FitnessClass fitnessClass) {
+		boolean deleted = transactionManager.doInTransaction((memberRepository, fitnessClassRepository) -> {
+			if (fitnessClassRepository.findById(fitnessClass.getId()) == null) {
+				return false;
+			}
+			fitnessClassRepository.delete(fitnessClass);
+			return true;
+		});
+		if (deleted) {
+			gymView.fitnessClassRemoved(fitnessClass);
+		} else {
+			gymView.showError("No existing fitness class", fitnessClass);
+		}
+	}
 }
