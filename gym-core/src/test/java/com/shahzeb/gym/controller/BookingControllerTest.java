@@ -3,8 +3,10 @@ package com.shahzeb.gym.controller;
 import static java.util.Arrays.asList;
 import static org.mockito.AdditionalAnswers.answer;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.ignoreStubs;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -66,5 +68,28 @@ public class BookingControllerTest {
 		verify(gymView).showError("Capacity must be positive", fitnessClass);
 		verifyNoMoreInteractions(gymView);
 		verifyNoInteractions(fitnessClassRepository);
+	}
+
+	@Test
+	public void testDeleteFitnessClassWhenItExists() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 10);
+		fitnessClass.setId(1L);
+		when(fitnessClassRepository.findById(1L)).thenReturn(fitnessClass);
+		bookingController.deleteFitnessClass(fitnessClass);
+		InOrder inOrder = inOrder(fitnessClassRepository, gymView);
+		inOrder.verify(fitnessClassRepository).delete(fitnessClass);
+		inOrder.verify(gymView).fitnessClassRemoved(fitnessClass);
+	}
+
+	@Test
+	public void testDeleteFitnessClassWhenItDoesNotExist() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 10);
+		fitnessClass.setId(1L);
+		when(fitnessClassRepository.findById(1L)).thenReturn(null);
+		bookingController.deleteFitnessClass(fitnessClass);
+		verify(gymView).showError("No existing fitness class", fitnessClass);
+		verify(fitnessClassRepository, never()).delete(any());
+		verifyNoMoreInteractions(ignoreStubs(fitnessClassRepository));
+		verifyNoMoreInteractions(gymView);
 	}
 }

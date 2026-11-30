@@ -11,4 +11,6 @@ public interface GymView {
 	void fitnessClassAdded(FitnessClass fitnessClass);
 
 	void showError(String message, FitnessClass fitnessClass);
+
+	void fitnessClassRemoved(FitnessClass fitnessClass);
 }
