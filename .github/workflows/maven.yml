@@ -33,7 +33,7 @@ jobs:
       if: ${{ env.SONAR_TOKEN }}
     - name: Build with Maven, Coveralls and SonarCloud
       run: >
-        ./mvnw -f gym-aggregator/pom.xml clean verify -Pcoveralls $SONARGOAL
+        ./mvnw -f gym-aggregator/pom.xml clean verify -Pcoveralls,mutation-testing $SONARGOAL
         -Dsonar.organization=shahzebsalim
         -Dsonar.host.url=https://sonarcloud.io
         -Dsonar.projectKey=ShahzebSalim_gym-class-booking
