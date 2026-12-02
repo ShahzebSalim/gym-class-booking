@@ -1,9 +1,14 @@
 package com.shahzeb.gym.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 
 @Entity
 public class FitnessClass {
@@ -15,6 +20,10 @@ public class FitnessClass {
 	private String name;
 
 	private int capacity;
+
+	@ManyToMany
+	@JoinTable(name = "booking")
+	private List<Member> members = new ArrayList<>();
 
 	protected FitnessClass() {
 	}
@@ -38,5 +47,9 @@ public class FitnessClass {
 
 	public int getCapacity() {
 		return capacity;
+	}
+
+	public List<Member> getMembers() {
+		return members;
 	}
 }
