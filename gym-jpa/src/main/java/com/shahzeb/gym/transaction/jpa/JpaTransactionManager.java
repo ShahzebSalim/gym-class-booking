@@ -21,7 +21,7 @@ public class JpaTransactionManager implements TransactionManager {
 		EntityManager entityManager = entityManagerFactory.createEntityManager();
 		try {
 			entityManager.getTransaction().begin();
-			T result = code.apply(new JpaMemberRepository(), new JpaFitnessClassRepository(entityManager));
+			T result = code.apply(new JpaMemberRepository(entityManager), new JpaFitnessClassRepository(entityManager));
 			entityManager.getTransaction().commit();
 			return result;
 		} catch (RuntimeException e) {
