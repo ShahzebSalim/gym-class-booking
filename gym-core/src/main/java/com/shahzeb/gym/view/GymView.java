@@ -3,6 +3,7 @@ package com.shahzeb.gym.view;
 import java.util.List;
 
 import com.shahzeb.gym.model.FitnessClass;
+import com.shahzeb.gym.model.Member;
 
 public interface GymView {
 
@@ -13,4 +14,12 @@ public interface GymView {
 	void showError(String message, FitnessClass fitnessClass);
 
 	void fitnessClassRemoved(FitnessClass fitnessClass);
+
+	void showAllMembers(List<Member> members);
+
+	void memberAdded(Member member);
+	
+	void memberRemoved(Member member);
+	
+	void showError(String message, Member member);
 }

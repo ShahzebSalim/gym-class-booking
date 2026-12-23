@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 
@@ -19,6 +20,7 @@ import org.junit.Test;
 import org.mockito.InOrder;
 
 import com.shahzeb.gym.model.FitnessClass;
+import com.shahzeb.gym.model.Member;
 import com.shahzeb.gym.repository.FitnessClassRepository;
 import com.shahzeb.gym.repository.MemberRepository;
 import com.shahzeb.gym.transaction.TransactionCode;
@@ -92,4 +94,51 @@ public class BookingControllerTest {
 		verifyNoMoreInteractions(ignoreStubs(fitnessClassRepository));
 		verifyNoMoreInteractions(gymView);
 	}
+	
+	@Test
+	public void testAllMembers() {
+		List<Member> members = asList(new Member("Alice", "alice@example.com"));
+		when(memberRepository.findAll()).thenReturn(members);
+		bookingController.allMembers();
+		verify(gymView).showAllMembers(members);
+	}
+	@Test
+	public void testNewMember() {
+		Member member = new Member("Alice", "alice@example.com");
+		bookingController.newMember(member);
+		InOrder inOrder = inOrder(memberRepository, gymView);
+		inOrder.verify(memberRepository).save(member);
+		inOrder.verify(gymView).memberAdded(member);
+	}
+	
+	@Test
+	public void testDeleteMemberWhenItExistsAlsoRemovesItsBookings() {
+		Member member = new Member("Alice", "alice@example.com");
+		member.setId(1L);
+		Member storedMember = new Member("Alice", "alice@example.com");
+		storedMember.setId(1L);
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		yoga.getMembers().add(storedMember);
+		when(memberRepository.findById(1L)).thenReturn(storedMember);
+		when(fitnessClassRepository.findAll()).thenReturn(asList(yoga));
+		bookingController.deleteMember(member);
+		assertThat(yoga.getMembers()).isEmpty();
+		InOrder inOrder = inOrder(memberRepository, gymView);
+		inOrder.verify(memberRepository).delete(storedMember);
+		inOrder.verify(gymView).memberRemoved(member);
+	}
+	
+	@Test
+	public void testDeleteMemberWhenItDoesNotExist() {
+		Member member = new Member("Alice", "alice@example.com");
+		member.setId(1L);
+		when(memberRepository.findById(1L)).thenReturn(null);
+		bookingController.deleteMember(member);
+		verify(gymView).showError("No existing member", member);
+		verify(memberRepository, never()).delete(any());
+		verifyNoMoreInteractions(ignoreStubs(memberRepository));
+		verifyNoMoreInteractions(gymView);
+	}
+	
+	
 }
