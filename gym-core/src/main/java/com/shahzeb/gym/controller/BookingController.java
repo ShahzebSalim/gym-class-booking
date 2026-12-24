@@ -82,5 +82,49 @@ public class BookingController {
 			gymView.showError("No existing member", member);
 		}
 	}
-
+	
+	public void bookMember(FitnessClass fitnessClass, Member member) {
+		String error = transactionManager.doInTransaction((memberRepository, fitnessClassRepository) -> {
+			FitnessClass existingClass = fitnessClassRepository.findById(fitnessClass.getId());
+			if (existingClass == null) {
+				return "No existing fitness class";
+			}
+			Member existingMember = memberRepository.findById(member.getId());
+			if (existingMember == null) {
+				return "No existing member";
+			}
+			if (existingClass.getMembers().contains(existingMember)) {
+				return "Member already booked";
+			}
+			if (existingClass.getMembers().size() >= existingClass.getCapacity()) {
+				return "Fitness class is full";
+			}
+			existingClass.getMembers().add(existingMember);
+			return null;
+		});
+		if (error == null) {
+			gymView.memberBooked(fitnessClass, member);
+		} else {
+			gymView.showError(error, fitnessClass);
+		}
+	}
+	
+	public void cancelBooking(FitnessClass fitnessClass, Member member) {
+		String error = transactionManager.doInTransaction((memberRepository, fitnessClassRepository) -> {
+			FitnessClass existingClass = fitnessClassRepository.findById(fitnessClass.getId());
+			if (existingClass == null) {
+				return "No existing fitness class";
+			}
+			Member existingMember = memberRepository.findById(member.getId());
+			if (!existingClass.getMembers().remove(existingMember)) {
+				return "Member not booked";
+			}
+			return null;
+		});
+		if (error == null) {
+			gymView.bookingCancelled(fitnessClass, member);
+		} else {
+			gymView.showError(error, fitnessClass);
+		}
+	}
 }

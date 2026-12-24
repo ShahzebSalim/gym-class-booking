@@ -22,4 +22,8 @@ public interface GymView {
 	void memberRemoved(Member member);
 	
 	void showError(String message, Member member);
+	
+	void memberBooked(FitnessClass fitnessClass, Member member);
+	
+	void bookingCancelled(FitnessClass fitnessClass, Member member);
 }

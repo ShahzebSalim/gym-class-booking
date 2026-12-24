@@ -140,5 +140,135 @@ public class BookingControllerTest {
 		verifyNoMoreInteractions(gymView);
 	}
 	
+	@Test
+	public void testBookMemberWhenClassHasFreePlaces() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 2);
+		fitnessClass.setId(1L);
+		Member member = new Member("Alice", "alice@example.com");
+		member.setId(2L);
+		FitnessClass storedClass = new FitnessClass("Yoga", 2);
+		storedClass.setId(1L);
+		Member storedMember = new Member("Alice", "alice@example.com");
+		storedMember.setId(2L);
+		when(fitnessClassRepository.findById(1L)).thenReturn(storedClass);
+		when(memberRepository.findById(2L)).thenReturn(storedMember);
+		bookingController.bookMember(fitnessClass, member);
+		assertThat(storedClass.getMembers()).containsExactly(storedMember);
+		verify(gymView).memberBooked(fitnessClass, member);
+	}
+	@Test
+	public void testBookMemberWhenClassIsFull() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 2);
+		fitnessClass.setId(1L);
+		Member member = new Member("Alice", "alice@example.com");
+		member.setId(3L);
+		FitnessClass storedClass = new FitnessClass("Yoga", 2);
+		storedClass.setId(1L);
+		Member bob = new Member("Bob", "bob@example.com");
+		Member carol = new Member("Carol", "carol@example.com");
+		storedClass.getMembers().add(bob);
+		storedClass.getMembers().add(carol);
+		Member storedMember = new Member("Alice", "alice@example.com");
+		storedMember.setId(3L);
+		when(fitnessClassRepository.findById(1L)).thenReturn(storedClass);
+		when(memberRepository.findById(3L)).thenReturn(storedMember);
+		bookingController.bookMember(fitnessClass, member);
+		assertThat(storedClass.getMembers()).containsExactly(bob, carol);
+		verify(gymView).showError("Fitness class is full", fitnessClass);
+		verify(gymView, never()).memberBooked(any(), any());
+	}
+	
+	@Test
+	public void testBookMemberWhenAlreadyBooked() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 2);
+		fitnessClass.setId(1L);
+		Member member = new Member("Alice", "alice@example.com");
+		member.setId(2L);
+		FitnessClass storedClass = new FitnessClass("Yoga", 2);
+		storedClass.setId(1L);
+		Member storedMember = new Member("Alice", "alice@example.com");
+		storedMember.setId(2L);
+		storedClass.getMembers().add(storedMember);
+		when(fitnessClassRepository.findById(1L)).thenReturn(storedClass);
+		when(memberRepository.findById(2L)).thenReturn(storedMember);
+		bookingController.bookMember(fitnessClass, member);
+		assertThat(storedClass.getMembers()).containsExactly(storedMember);
+		verify(gymView).showError("Member already booked", fitnessClass);
+		verify(gymView, never()).memberBooked(any(), any());
+	}
+	@Test
+	public void testBookMemberWhenClassDoesNotExist() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 2);
+		fitnessClass.setId(1L);
+		Member member = new Member("Alice", "alice@example.com");
+		member.setId(2L);
+		when(fitnessClassRepository.findById(1L)).thenReturn(null);
+		bookingController.bookMember(fitnessClass, member);
+		verify(gymView).showError("No existing fitness class", fitnessClass);
+		verify(gymView, never()).memberBooked(any(), any());
+	}
+	
+	@Test
+	public void testBookMemberWhenMemberDoesNotExist() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 2);
+		fitnessClass.setId(1L);
+		Member member = new Member("Alice", "alice@example.com");
+		member.setId(2L);
+		FitnessClass storedClass = new FitnessClass("Yoga", 2);
+		storedClass.setId(1L);
+		when(fitnessClassRepository.findById(1L)).thenReturn(storedClass);
+		when(memberRepository.findById(2L)).thenReturn(null);
+		bookingController.bookMember(fitnessClass, member);
+		assertThat(storedClass.getMembers()).isEmpty();
+		verify(gymView).showError("No existing member", fitnessClass);
+		verify(gymView, never()).memberBooked(any(), any());
+	}
+	
+	@Test
+	public void testCancelBookingWhenMemberIsBooked() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 2);
+		fitnessClass.setId(1L);
+		Member member = new Member("Alice", "alice@example.com");
+		member.setId(2L);
+		FitnessClass storedClass = new FitnessClass("Yoga", 2);
+		storedClass.setId(1L);
+		Member storedMember = new Member("Alice", "alice@example.com");
+		storedMember.setId(2L);
+		storedClass.getMembers().add(storedMember);
+		when(fitnessClassRepository.findById(1L)).thenReturn(storedClass);
+		when(memberRepository.findById(2L)).thenReturn(storedMember);
+		bookingController.cancelBooking(fitnessClass, member);
+		assertThat(storedClass.getMembers()).isEmpty();
+		verify(gymView).bookingCancelled(fitnessClass, member);
+	}
+	
+	@Test
+	public void testCancelBookingWhenMemberIsNotBooked() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 2);
+		fitnessClass.setId(1L);
+		Member member = new Member("Alice", "alice@example.com");
+		member.setId(2L);
+		FitnessClass storedClass = new FitnessClass("Yoga", 2);
+		storedClass.setId(1L);
+		Member storedMember = new Member("Alice", "alice@example.com");
+		storedMember.setId(2L);
+		when(fitnessClassRepository.findById(1L)).thenReturn(storedClass);
+		when(memberRepository.findById(2L)).thenReturn(storedMember);
+		bookingController.cancelBooking(fitnessClass, member);
+		verify(gymView).showError("Member not booked", fitnessClass);
+		verify(gymView, never()).bookingCancelled(any(), any());
+	}
+	
+	@Test
+	public void testCancelBookingWhenClassDoesNotExist() {
+		FitnessClass fitnessClass = new FitnessClass("Yoga", 2);
+		fitnessClass.setId(1L);
+		Member member = new Member("Alice", "alice@example.com");
+		member.setId(2L);
+		when(fitnessClassRepository.findById(1L)).thenReturn(null);
+		bookingController.cancelBooking(fitnessClass, member);
+		verify(gymView).showError("No existing fitness class", fitnessClass);
+		verify(gymView, never()).bookingCancelled(any(), any());
+	}
 	
 }
