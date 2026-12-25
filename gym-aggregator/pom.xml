@@ -19,7 +19,8 @@
     <module>../gym-parent</module>
     <module>../gym-core</module>
     <module>../gym-jpa</module>
-    <module>../gym-swing</module>    <module>../gym-app</module>
+    <module>../gym-swing</module>
+    <module>../gym-app</module>
   </modules>
 
   <profiles>
