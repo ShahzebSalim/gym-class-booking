@@ -17,6 +17,7 @@
     <junit.version>4.13.2</junit.version>
     <assertj.version>3.25.3</assertj.version>
     <mockito.version>5.11.0</mockito.version>
+    <assertj-swing.version>3.17.1</assertj-swing.version>
     <testcontainers.version>1.21.4</testcontainers.version>
     <sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/../gym-report/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
   </properties>
@@ -29,6 +30,11 @@
         <version>${testcontainers.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.assertj</groupId>
+        <artifactId>assertj-swing-junit</artifactId>
+        <version>${assertj-swing.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

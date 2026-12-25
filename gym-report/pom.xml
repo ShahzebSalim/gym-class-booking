@@ -20,6 +20,10 @@
       <groupId>${project.groupId}</groupId>
       <artifactId>gym-jpa</artifactId>
     </dependency>
+    <dependency>
+      <groupId>${project.groupId}</groupId>
+      <artifactId>gym-swing</artifactId>
+    </dependency>
   </dependencies>
 
   <profiles>
@@ -67,6 +71,7 @@
               <sourceDirectories>
                 <sourceDirectory>${project.basedir}/../gym-core/src/main/java</sourceDirectory>
                 <sourceDirectory>${project.basedir}/../gym-jpa/src/main/java</sourceDirectory>
+                <sourceDirectory>${project.basedir}/../gym-swing/src/main/java</sourceDirectory>
               </sourceDirectories>
               <jacocoReports>
                 <jacocoReport>${project.reporting.outputDirectory}/jacoco-aggregate/jacoco.xml</jacocoReport>
