@@ -20,9 +20,6 @@
     <assertj-swing.version>3.17.1</assertj-swing.version>
     <testcontainers.version>1.21.4</testcontainers.version>
     <sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/../gym-report/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
-    <sonar.issue.ignore.multicriteria>e11</sonar.issue.ignore.multicriteria>
-    <sonar.issue.ignore.multicriteria.e11.ruleKey>java:S2699</sonar.issue.ignore.multicriteria.e11.ruleKey>
-    <sonar.issue.ignore.multicriteria.e11.resourceKey>**/*SwingViewTest.java</sonar.issue.ignore.multicriteria.e11.resourceKey>
   </properties>
 
   <dependencyManagement>
