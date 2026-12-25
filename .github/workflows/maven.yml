@@ -31,9 +31,18 @@ jobs:
       run: |
         echo "SONARGOAL=org.sonarsource.scanner.maven:sonar-maven-plugin:5.0.0.4389:sonar" >> $GITHUB_ENV
       if: ${{ env.SONAR_TOKEN }}
+    - name: Start virtual display with a window manager
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y metacity
+        Xvfb :99 -screen 0 1280x1024x24 &
+        echo "DISPLAY=:99" >> $GITHUB_ENV
+        sleep 3
+        DISPLAY=:99 metacity --sm-disable --replace &
+        sleep 3
     - name: Build with Maven, Coveralls and SonarCloud
       run: >
-        xvfb-run --server-args="-screen 0 1280x1024x24" ./mvnw -f gym-aggregator/pom.xml clean verify -Pcoveralls,mutation-testing $SONARGOAL
+        ./mvnw -f gym-aggregator/pom.xml clean verify -Pcoveralls,mutation-testing $SONARGOAL
         -Dsonar.organization=shahzebsalim
         -Dsonar.host.url=https://sonarcloud.io
         -Dsonar.projectKey=ShahzebSalim_gym-class-booking
