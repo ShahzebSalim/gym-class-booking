@@ -83,7 +83,7 @@ public class BookingController {
 		}
 	}
 	
-	public void bookMember(FitnessClass fitnessClass, Member member) {
+	public synchronized void bookMember(FitnessClass fitnessClass, Member member) {
 		String error = transactionManager.doInTransaction((memberRepository, fitnessClassRepository) -> {
 			FitnessClass existingClass = fitnessClassRepository.findById(fitnessClass.getId());
 			if (existingClass == null) {
