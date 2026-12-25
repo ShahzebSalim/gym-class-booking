@@ -1,5 +1,11 @@
 package com.shahzeb.gym.view.swing;
 
+import static java.util.Arrays.asList;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+
 import org.assertj.swing.annotation.GUITest;
 import org.assertj.swing.core.matcher.JButtonMatcher;
 import org.assertj.swing.core.matcher.JLabelMatcher;
@@ -11,7 +17,10 @@ import org.assertj.swing.junit.runner.GUITestRunner;
 import org.assertj.swing.junit.testcase.AssertJSwingJUnitTestCase;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
+import com.shahzeb.gym.controller.BookingController;
 import com.shahzeb.gym.model.FitnessClass;
 import com.shahzeb.gym.model.Member;
 
@@ -19,17 +28,30 @@ import com.shahzeb.gym.model.Member;
 public class GymSwingViewTest extends AssertJSwingJUnitTestCase {
 
 	private FrameFixture window;
+	
 
 	private GymSwingView gymSwingView;
+	
+	@Mock
+	private BookingController bookingController;
+
+	private AutoCloseable closeable;
 
 	@Override
 	protected void onSetUp() {
+		closeable = MockitoAnnotations.openMocks(this);
 		GuiActionRunner.execute(() -> {
 			gymSwingView = new GymSwingView();
+			gymSwingView.setBookingController(bookingController);
 			return gymSwingView;
 		});
 		window = new FrameFixture(robot(), gymSwingView);
 		window.show();
+	}
+
+	@Override
+	protected void onTearDown() throws Exception {
+		closeable.close();
 	}
 
 	@Test
@@ -140,5 +162,200 @@ public class GymSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.list("classList").clearSelection();
 		bookButton.requireDisabled();
 		cancelBookingButton.requireDisabled();
+	}
+	
+	@Test
+	public void testShowAllFitnessClassesShouldAddClassDescriptionsToTheList() {
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		FitnessClass spinning = new FitnessClass("Spinning", 8);
+		GuiActionRunner.execute(() -> gymSwingView.showAllFitnessClasses(asList(yoga, spinning)));
+		String[] listContents = window.list("classList").contents();
+		assertThat(listContents).containsExactly("Yoga (0/10)", "Spinning (0/8)");
+	}
+	
+	@Test
+	public void testShowAllMembersShouldAddMemberDescriptionsToTheList() {
+		Member alice = new Member("Alice", "alice@example.com");
+		Member bob = new Member("Bob", "bob@example.com");
+		GuiActionRunner.execute(() -> gymSwingView.showAllMembers(asList(alice, bob)));
+		String[] listContents = window.list("memberList").contents();
+		assertThat(listContents).containsExactly("Alice (alice@example.com)", "Bob (bob@example.com)");
+	}
+	
+	@Test
+	public void testShowErrorForFitnessClassShouldShowTheMessageInTheErrorLabel() {
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		GuiActionRunner.execute(() -> gymSwingView.showError("Fitness class is full", yoga));
+		window.label("errorMessageLabel").requireText("Fitness class is full: Yoga (0/10)");
+	}
+
+	@Test
+	public void testShowErrorForMemberShouldShowTheMessageInTheErrorLabel() {
+		Member alice = new Member("Alice", "alice@example.com");
+		GuiActionRunner.execute(() -> gymSwingView.showError("No existing member", alice));
+		window.label("errorMessageLabel").requireText("No existing member: Alice (alice@example.com)");
+	}
+	
+	@Test
+	public void testFitnessClassAddedShouldAddTheClassToTheListAndResetTheErrorLabel() {
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		GuiActionRunner.execute(() -> {
+			gymSwingView.showError("some error", yoga);
+			gymSwingView.fitnessClassAdded(yoga);
+		});
+		assertThat(window.list("classList").contents()).containsExactly("Yoga (0/10)");
+		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	public void testFitnessClassRemovedShouldRemoveTheClassFromTheListAndResetTheErrorLabel() {
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		FitnessClass spinning = new FitnessClass("Spinning", 8);
+		GuiActionRunner.execute(() -> {
+			gymSwingView.getClassListModel().addElement(yoga);
+			gymSwingView.getClassListModel().addElement(spinning);
+			gymSwingView.showError("some error", yoga);
+			gymSwingView.fitnessClassRemoved(yoga);
+		});
+		assertThat(window.list("classList").contents()).containsExactly("Spinning (0/8)");
+		window.label("errorMessageLabel").requireText(" ");
+	}
+	
+	@Test
+	public void testMemberAddedShouldAddTheMemberToTheListAndResetTheErrorLabel() {
+		Member alice = new Member("Alice", "alice@example.com");
+		GuiActionRunner.execute(() -> {
+			gymSwingView.showError("some error", alice);
+			gymSwingView.memberAdded(alice);
+		});
+		assertThat(window.list("memberList").contents()).containsExactly("Alice (alice@example.com)");
+		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	public void testMemberRemovedShouldRemoveTheMemberFromTheListAndResetTheErrorLabel() {
+		Member alice = new Member("Alice", "alice@example.com");
+		Member bob = new Member("Bob", "bob@example.com");
+		GuiActionRunner.execute(() -> {
+			gymSwingView.getMemberListModel().addElement(alice);
+			gymSwingView.getMemberListModel().addElement(bob);
+			gymSwingView.showError("some error", alice);
+			gymSwingView.memberRemoved(alice);
+		});
+		assertThat(window.list("memberList").contents()).containsExactly("Bob (bob@example.com)");
+		window.label("errorMessageLabel").requireText(" ");
+	}
+	@Test
+	public void testMemberBookedShouldUpdateTheClassInTheListAndResetTheErrorLabel() {
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		FitnessClass spinning = new FitnessClass("Spinning", 8);
+		Member alice = new Member("Alice", "alice@example.com");
+		GuiActionRunner.execute(() -> {
+			gymSwingView.getClassListModel().addElement(yoga);
+			gymSwingView.getClassListModel().addElement(spinning);
+			gymSwingView.showError("some error", yoga);
+			gymSwingView.memberBooked(yoga, alice);
+		});
+		assertThat(window.list("classList").contents()).containsExactly("Yoga (1/10)", "Spinning (0/8)");
+		window.label("errorMessageLabel").requireText(" ");
+	}
+
+	@Test
+	public void testBookingCancelledShouldUpdateTheClassInTheListAndResetTheErrorLabel() {
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		Member alice = new Member("Alice", "alice@example.com");
+		yoga.getMembers().add(alice);
+		GuiActionRunner.execute(() -> {
+			gymSwingView.getClassListModel().addElement(yoga);
+			gymSwingView.showError("some error", yoga);
+			gymSwingView.bookingCancelled(yoga, alice);
+		});
+		assertThat(window.list("classList").contents()).containsExactly("Yoga (0/10)");
+		window.label("errorMessageLabel").requireText(" ");
+	}
+	@Test
+	@GUITest
+	public void testAddClassButtonShouldDelegateToBookingControllerNewFitnessClass() {
+		window.textBox("classNameTextBox").enterText("Yoga");
+		window.textBox("capacityTextBox").enterText("10");
+		window.button(JButtonMatcher.withText("Add Class")).click();
+		verify(bookingController).newFitnessClass(
+				argThat(fitnessClass -> fitnessClass.getName().equals("Yoga") && fitnessClass.getCapacity() == 10));
+	}
+	@Test
+	@GUITest
+	public void testAddClassButtonWhenCapacityIsNotANumberShouldShowAnErrorAndNotCallTheController() {
+		window.textBox("classNameTextBox").enterText("Yoga");
+		window.textBox("capacityTextBox").enterText("abc");
+		window.button(JButtonMatcher.withText("Add Class")).click();
+		window.label("errorMessageLabel").requireText("Capacity must be a number: abc");
+		verifyNoInteractions(bookingController);
+	}
+	@Test
+	@GUITest
+	public void testAddMemberButtonShouldDelegateToBookingControllerNewMember() {
+		window.textBox("memberNameTextBox").enterText("Alice");
+		window.textBox("memberEmailTextBox").enterText("alice@example.com");
+		window.button(JButtonMatcher.withText("Add Member")).click();
+		verify(bookingController).newMember(argThat(
+				member -> member.getName().equals("Alice") && member.getEmail().equals("alice@example.com")));
+	}
+
+	@Test
+	@GUITest
+	public void testDeleteClassButtonShouldDelegateToBookingControllerDeleteFitnessClass() {
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		FitnessClass spinning = new FitnessClass("Spinning", 8);
+		GuiActionRunner.execute(() -> {
+			gymSwingView.getClassListModel().addElement(yoga);
+			gymSwingView.getClassListModel().addElement(spinning);
+		});
+		window.list("classList").selectItem(1);
+		window.button(JButtonMatcher.withText("Delete Class")).click();
+		verify(bookingController).deleteFitnessClass(spinning);
+	}
+	
+	@Test
+	@GUITest
+	public void testDeleteMemberButtonShouldDelegateToBookingControllerDeleteMember() {
+		Member alice = new Member("Alice", "alice@example.com");
+		Member bob = new Member("Bob", "bob@example.com");
+		GuiActionRunner.execute(() -> {
+			gymSwingView.getMemberListModel().addElement(alice);
+			gymSwingView.getMemberListModel().addElement(bob);
+		});
+		window.list("memberList").selectItem(1);
+		window.button(JButtonMatcher.withText("Delete Member")).click();
+		verify(bookingController).deleteMember(bob);
+	}
+
+	@Test
+	@GUITest
+	public void testBookButtonShouldDelegateToBookingControllerBookMember() {
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		Member alice = new Member("Alice", "alice@example.com");
+		GuiActionRunner.execute(() -> {
+			gymSwingView.getClassListModel().addElement(yoga);
+			gymSwingView.getMemberListModel().addElement(alice);
+		});
+		window.list("classList").selectItem(0);
+		window.list("memberList").selectItem(0);
+		window.button(JButtonMatcher.withText("Book")).click();
+		verify(bookingController).bookMember(yoga, alice);
+	}
+
+	@Test
+	@GUITest
+	public void testCancelBookingButtonShouldDelegateToBookingControllerCancelBooking() {
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		Member alice = new Member("Alice", "alice@example.com");
+		GuiActionRunner.execute(() -> {
+			gymSwingView.getClassListModel().addElement(yoga);
+			gymSwingView.getMemberListModel().addElement(alice);
+		});
+		window.list("classList").selectItem(0);
+		window.list("memberList").selectItem(0);
+		window.button(JButtonMatcher.withText("Cancel Booking")).click();
+		verify(bookingController).cancelBooking(yoga, alice);
 	}
 }
