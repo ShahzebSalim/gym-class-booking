@@ -20,6 +20,7 @@
     <assertj-swing.version>3.17.1</assertj-swing.version>
     <awaitility.version>4.2.2</awaitility.version>
     <picocli.version>4.7.6</picocli.version>
+    <argLine></argLine>
     <testcontainers.version>1.21.4</testcontainers.version>
     <sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/../gym-report/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
   </properties>
@@ -110,6 +111,9 @@
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
           <version>3.2.5</version>
+          <configuration>
+            <argLine>@{argLine} --add-opens java.base/java.util=ALL-UNNAMED</argLine>
+          </configuration>
         </plugin>
         <plugin>
           <artifactId>maven-jar-plugin</artifactId>
@@ -122,6 +126,9 @@
         <plugin>
           <artifactId>maven-failsafe-plugin</artifactId>
           <version>3.2.5</version>
+          <configuration>
+            <argLine>@{argLine} --add-opens java.base/java.util=ALL-UNNAMED</argLine>
+          </configuration>
           <executions>
             <execution>
               <goals>
