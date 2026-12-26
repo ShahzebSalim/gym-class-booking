@@ -6,7 +6,9 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
@@ -265,6 +267,10 @@ public class GymSwingView extends JFrame implements GymView {
 	@Override
 	public void memberRemoved(Member member) {
 		memberListModel.removeElement(member);
+		for (FitnessClass fitnessClass : Collections.list(classListModel.elements())) {
+			fitnessClass.getMembers().removeIf(booked -> Objects.equals(booked.getId(), member.getId()));
+			refreshFitnessClass(fitnessClass);
+		}
 		resetErrorLabel();
 	}
 
@@ -282,7 +288,7 @@ public class GymSwingView extends JFrame implements GymView {
 
 	@Override
 	public void bookingCancelled(FitnessClass fitnessClass, Member member) {
-		fitnessClass.getMembers().remove(member);
+		fitnessClass.getMembers().removeIf(booked -> Objects.equals(booked.getId(), member.getId()));
 		refreshFitnessClass(fitnessClass);
 		resetErrorLabel();
 	}

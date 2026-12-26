@@ -273,6 +273,23 @@ public class GymSwingViewTest extends AssertJSwingJUnitTestCase {
 		assertThat(window.list("classList").contents()).containsExactly("Yoga (0/10)");
 		window.label("errorMessageLabel").requireText(" ");
 	}
+	
+	@Test
+	public void testBookingCancelledShouldRemoveTheMemberWithTheSameIdEvenIfItIsAnotherObject() {
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		Member aliceInTheClass = new Member("Alice", "alice@example.com");
+		aliceInTheClass.setId(1L);
+		Member aliceInTheMemberList = new Member("Alice", "alice@example.com");
+		aliceInTheMemberList.setId(1L);
+		yoga.getMembers().add(aliceInTheClass);
+		GuiActionRunner.execute(() -> {
+			gymSwingView.getClassListModel().addElement(yoga);
+			gymSwingView.bookingCancelled(yoga, aliceInTheMemberList);
+		});
+		assertThat(window.list("classList").contents()).containsExactly("Yoga (0/10)");
+	}
+
+	
 	@Test
 	@GUITest
 	public void testAddClassButtonShouldDelegateToBookingControllerNewFitnessClass() {
@@ -357,5 +374,25 @@ public class GymSwingViewTest extends AssertJSwingJUnitTestCase {
 		window.list("memberList").selectItem(0);
 		window.button(JButtonMatcher.withText("Cancel Booking")).click();
 		verify(bookingController).cancelBooking(yoga, alice);
+	}
+	@Test
+	public void testMemberRemovedShouldAlsoRemoveTheMemberFromTheClassesInTheList() {
+		FitnessClass yoga = new FitnessClass("Yoga", 10);
+		FitnessClass pilates = new FitnessClass("Pilates", 8);
+		Member aliceInTheClass = new Member("Alice", "alice@example.com");
+		aliceInTheClass.setId(1L);
+		Member bob = new Member("Bob", "bob@example.com");
+		bob.setId(2L);
+		yoga.getMembers().add(aliceInTheClass);
+		pilates.getMembers().add(bob);
+		Member aliceInTheMemberList = new Member("Alice", "alice@example.com");
+		aliceInTheMemberList.setId(1L);
+		GuiActionRunner.execute(() -> {
+			gymSwingView.getClassListModel().addElement(yoga);
+			gymSwingView.getClassListModel().addElement(pilates);
+			gymSwingView.getMemberListModel().addElement(aliceInTheMemberList);
+			gymSwingView.memberRemoved(aliceInTheMemberList);
+		});
+		assertThat(window.list("classList").contents()).containsExactly("Yoga (0/10)", "Pilates (1/8)");
 	}
 }
