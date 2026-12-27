@@ -74,14 +74,18 @@ public class JpaFitnessClassRepositoryIT {
 
 	@Test
 	public void testFindByIdNotFound() {
+		entityManager.getTransaction().begin();
 		assertThat(fitnessClassRepository.findById(1L)).isNull();
+		entityManager.getTransaction().commit();
 	}
 
 	@Test
 	public void testFindByIdFound() {
 		addTestFitnessClassToDatabase("Yoga", 10);
 		FitnessClass spinning = addTestFitnessClassToDatabase("Spinning", 20);
+		entityManager.getTransaction().begin();
 		assertThat(fitnessClassRepository.findById(spinning.getId())).isSameAs(spinning);
+		entityManager.getTransaction().commit();
 	}
 
 	@Test

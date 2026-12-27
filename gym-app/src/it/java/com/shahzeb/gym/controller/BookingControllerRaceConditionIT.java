@@ -3,6 +3,10 @@ package com.shahzeb.gym.controller;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import java.util.HashMap;
 import java.util.List;
@@ -110,9 +114,62 @@ public class BookingControllerRaceConditionIT {
 		await().atMost(10, SECONDS).until(() -> threads.stream().noneMatch(Thread::isAlive));
 		assertThat(membersBookedInDatabase(yoga)).hasSize(1);
 	}
+	
+	@Test
+	public void testConcurrentBookingsOfTheLastPlaceFromDifferentApplications() {
+		FitnessClass yoga = new FitnessClass("Yoga", 1);
+		List<Member> members = IntStream.range(0, 10)
+				.mapToObj(i -> new Member("Member " + i, "member" + i + "@example.com"))
+				.collect(Collectors.toList());
+		transactionManager.doInTransaction((memberRepository, fitnessClassRepository) -> {
+			fitnessClassRepository.save(yoga);
+			members.forEach(memberRepository::save);
+			return null;
+		});
+		List<Thread> threads = members.stream()
+				.map(member -> new Thread(
+						() -> new BookingController(gymView, transactionManager).bookMember(yoga, member)))
+				.peek(Thread::start)
+				.collect(Collectors.toList());
+		await().atMost(10, SECONDS).until(() -> threads.stream().noneMatch(Thread::isAlive));
+		assertThat(membersBookedInDatabase(yoga)).hasSize(1);
+		verify(gymView, times(1)).memberBooked(any(), any());
+		verify(gymView, times(9)).showError(eq("Fitness class is full"), any(FitnessClass.class));	}
 
 	private List<Member> membersBookedInDatabase(FitnessClass fitnessClass) {
 		return transactionManager.doInTransaction((memberRepository, fitnessClassRepository) ->
 				fitnessClassRepository.findById(fitnessClass.getId()).getMembers());
+	}
+	@Test
+	public void testBookingWaitsForAnotherApplicationThatIsBookingTheSameClass() {
+		FitnessClass yoga = new FitnessClass("Yoga", 1);
+		Member alice = new Member("Alice", "alice@example.com");
+		Member bob = new Member("Bob", "bob@example.com");
+		transactionManager.doInTransaction((memberRepository, fitnessClassRepository) -> {
+			fitnessClassRepository.save(yoga);
+			memberRepository.save(alice);
+			memberRepository.save(bob);
+			return null;
+		});
+		Thread otherApplication = new Thread(
+				() -> new BookingController(gymView, transactionManager).bookMember(yoga, bob));
+		transactionManager.doInTransaction((memberRepository, fitnessClassRepository) -> {
+			FitnessClass existingClass = fitnessClassRepository.findById(yoga.getId());
+			otherApplication.start();
+			waitAtMostFiveSecondsFor(otherApplication);
+			existingClass.getMembers().add(memberRepository.findById(alice.getId()));
+			return null;
+		});
+		await().atMost(10, SECONDS).until(() -> !otherApplication.isAlive());
+		assertThat(membersBookedInDatabase(yoga)).extracting(Member::getName).containsExactly("Alice");
+		verify(gymView).showError(eq("Fitness class is full"), any(FitnessClass.class));
+	}
+
+	private void waitAtMostFiveSecondsFor(Thread thread) {
+		try {
+			thread.join(5000);
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
 	}
 }

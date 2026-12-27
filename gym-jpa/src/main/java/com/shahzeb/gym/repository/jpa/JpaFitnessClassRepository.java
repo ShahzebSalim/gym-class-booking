@@ -2,10 +2,12 @@ package com.shahzeb.gym.repository.jpa;
 
 import java.util.List;
 
+
 import com.shahzeb.gym.model.FitnessClass;
 import com.shahzeb.gym.repository.FitnessClassRepository;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 
 public class JpaFitnessClassRepository implements FitnessClassRepository {
 
@@ -27,7 +29,7 @@ public class JpaFitnessClassRepository implements FitnessClassRepository {
 
 	@Override
 	public FitnessClass findById(Long id) {
-		return entityManager.find(FitnessClass.class, id);
+		return entityManager.find(FitnessClass.class, id, LockModeType.PESSIMISTIC_WRITE);
 	}
 
 	@Override
