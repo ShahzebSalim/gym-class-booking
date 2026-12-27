@@ -2,10 +2,10 @@ services:
   mysql:
     image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
       MYSQL_DATABASE: gym
       MYSQL_USER: gym
-      MYSQL_PASSWORD: gym
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set the DB_PASSWORD environment variable}
     ports:
       - "3306:3306"
     volumes:
