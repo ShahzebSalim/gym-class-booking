@@ -16,6 +16,10 @@ Requirements: Java 17, Docker and a graphical desktop (for the GUI tests).
 
     ./mvnw -f gym-aggregator/pom.xml clean verify
 
+## Importing into Eclipse
+
+Use File > Import > Maven > Existing Maven Projects, select the folder of the cloned repository and import all the projects. Avoid "Existing Projects into Workspace": in a new workspace it can report errors in `gym-app` until the projects are rebuilt.
+
 ## Running the application
 
 Choose a database password and set it in the terminal that you use for the following commands:
