@@ -10,14 +10,24 @@
 
 Automated Software Testing project (Università degli Studi di Firenze): a Java Swing application to manage gym members and book them onto fitness classes, using MySQL with JPA/Hibernate.
 
+## Building and testing
+
+Requirements: Java 17, Docker and a graphical desktop (for the GUI tests).
+
+    ./mvnw -f gym-aggregator/pom.xml clean verify
+
 ## Running the application
 
-Requirements: Java 17 and Docker.
+Choose a database password and set it in the terminal that you use for the following commands:
+
+    export DB_PASSWORD=choose-a-password
+
+Then build, start the database and run the application:
 
     ./mvnw -f gym-aggregator/pom.xml clean package -DskipTests
     docker compose up -d
-    java -jar gym-app/target/gym-app-0.0.1-SNAPSHOT-jar-with-dependencies.jar --db-password=gym
+    java -jar gym-app/target/gym-app-0.0.1-SNAPSHOT-jar-with-dependencies.jar --db-password="$DB_PASSWORD"
 
 Options (all but the password have defaults): `--mysql-host` (localhost), `--mysql-port` (3306), `--db-name` (gym), `--db-user` (gym), `--db-password`. Run with `--help` to list them.
 
-Stop the database with `docker compose down` (data is kept in the `gym-data` volume; `docker compose down -v` deletes it).
+Stop the database with `docker compose down` (data is kept in the `gym-data` volume; `docker compose down -v` deletes it). Docker Compose needs `DB_PASSWORD` to be set for these commands too. The password is stored in the volume when it is first created, so changing it later requires `docker compose down -v`.
